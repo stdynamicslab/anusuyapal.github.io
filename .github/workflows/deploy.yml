@@ -1,3 +1,4 @@
+
 name: Deploy Website to GitHub Pages
 
 on:
@@ -23,14 +24,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+
+  # JOB 1: Prepare and upload website
+  build:
     if: >
       github.event_name != 'workflow_run' ||
       github.event.workflow_run.conclusion == 'success'
-
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
 
     runs-on: ubuntu-latest
 
@@ -44,10 +43,21 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Upload website
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: "."
 
+  # JOB 2: Deploy uploaded artifact
+  deploy:
+    needs: build
+
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
